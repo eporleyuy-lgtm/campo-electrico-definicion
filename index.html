@@ -38,7 +38,7 @@ p{margin:0 0 12px}
 .lee dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}.lee dt{font-weight:650}.lee dd{margin:0}
 .vec{position:relative;display:inline-block;font-style:italic;font-weight:650;font-family:Georgia,"Times New Roman",serif;line-height:1}
 .vec::before{content:"";position:absolute;left:.02em;right:-.06em;top:-.26em;height:.3em;background:linear-gradient(currentColor,currentColor) left center/calc(100% - 3px) 1.5px no-repeat}
-.vec::after{content:"";position:absolute;right:-.1em;top:calc(-.26em + .15em - 3px);border-left:5px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.vec::after{content:"";position:absolute;right:-.1em;top:calc(-.26em + .15em - 2px);border-left:6px solid currentColor;border-top:2px solid transparent;border-bottom:2px solid transparent}
 .mF{color:var(--F)}.mE{color:var(--E)}
 i.m{font-family:Georgia,"Times New Roman",serif}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center}.frac>span{padding:.28em .3em .1em}.frac>span:first-child{border-bottom:2px solid currentColor}
@@ -157,7 +157,7 @@ dialog::backdrop{background:#0009}
 <p>La diapositiva del cociente es el corazón conceptual. El estudiante arma una tabla, ve que la fuerza cambia y descubre que algo permanece. Esa permanencia es lo que justifica definir una magnitud nueva. Conviene no adelantarla: si la decimos antes, la tabla pasa a ser una comprobación en lugar de un hallazgo.</p>
 <h3>Alcance y límites del modelo</h3>
 <ul><li>Trabajamos con cargas en reposo, en el vacío (o en aire seco, con muy buena aproximación), y se supone que solamente actúa la fuerza eléctrica. La carga fuente está fija y la de prueba se mueve con el dedo, no por efecto de la fuerza.</li>
-<li>El largo de las flechas disminuye al alejarse de la carga, pero más despacio que el módulo real, que lo hace con el cuadrado de la distancia. Es una decisión de dibujo: a escala, las flechas lejanas no se verían en un celular. Por eso, para comparar módulos hay que usar los valores escritos y no el largo. En el mapa de flechas el largo también es orientativo.</li>
+<li>El largo de las flechas disminuye al alejarse de la carga, pero más despacio que el módulo real, que lo hace con el cuadrado de la distancia. Es una decisión de dibujo: a escala, las flechas lejanas no se verían en un celular. Por eso, para comparar módulos hay que usar los valores escritos y no el largo. Para representar el campo en todo el espacio se usan líneas de campo, como en los textos; el vector campo se reserva para el punto que se está explorando.</li>
 <li>La simulación no permite acercarse demasiado a la carga fuente, porque el modelo de carga puntual da valores que crecen sin límite.</li>
 <li>El movimiento de las cargas sobre la esfera metálica es un esquema cualitativo de la redistribución, no un cálculo. Con una fuente puntual fija ese efecto no aparecería: por eso allí se cambia el modelo y conviene decirlo en voz alta.</li>
 <li>En la tabla se usó una fuente de 4,0 μC a 2,0 metros del punto P, con cargas de prueba de algunos nC, unas mil veces menores.</li></ul>
@@ -190,16 +190,18 @@ const sci=x=>{const s=x<0?'−':'';let [a,e]=Math.abs(x).toExponential(1).split(
 const W=360,H=300,RMIN=70;
 
 /* ---------- dibujo ---------- */
-const flecha=(x,y,dx,dy,c,w=4,o=1)=>{const L=Math.hypot(dx,dy);if(L<1)return'';const u=dx/L,v=dy/L,h=Math.min(13,L*.6),a=h*.5,bx=x+dx-u*h,by=y+dy-v*h;
- return `<g opacity="${o}"><line x1="${x}" y1="${y}" x2="${bx+u}" y2="${by+v}" stroke="${c}" stroke-width="${w}"/><polygon points="${x+dx},${y+dy} ${bx-v*a},${by+u*a} ${bx+v*a},${by-u*a}" fill="${c}"/></g>`};
-const nombre=(x,y,s,c)=>{x=Math.max(12,Math.min(W-18,x));y=Math.max(28,Math.min(H-8,y));return `<g fill="${c}" stroke="none"><text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="20">${s}</text><path d="M${x-7} ${y-19}h15m-4.5 -3.5l4.5 3.5l-4.5 3.5" fill="none" stroke="${c}" stroke-width="1.6"/></g>`};
+const flecha=(x,y,dx,dy,c,w=4,o=1)=>{const L=Math.hypot(dx,dy);if(L<1)return'';const u=dx/L,v=dy/L,h=Math.min(15,L*.55),a=h*.23,X=x+dx,Y=y+dy,bx=X-u*h,by=Y-v*h,nx=X-u*h*.8,ny=Y-v*h*.8;
+ return `<g opacity="${o}">${w>=4?`<path d="M${x} ${y}L${X} ${Y}" stroke="var(--panel)" stroke-width="9" stroke-linecap="round"/>`:''}<line x1="${x}" y1="${y}" x2="${nx}" y2="${ny}" stroke="${c}" stroke-width="${w>=4?2.4:w*.8}"/><polygon points="${X},${Y} ${bx-v*a},${by+u*a} ${nx},${ny} ${bx+v*a},${by-u*a}" fill="${c}"/></g>`};
+const nombre=(x,y,s,c)=>{x=Math.max(12,Math.min(W-18,x));y=Math.max(28,Math.min(H-8,y));return `<g fill="${c}" stroke="none"><text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="20" stroke="var(--panel)" stroke-width="5" paint-order="stroke">${s}</text><path d="M${x-7} ${y-19}h15m-4.5 -3.5l4.5 3.5l-4.5 3.5" fill="none" stroke="${c}" stroke-width="1.6"/></g>`};
 const letra=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="19" fill="var(--ink)">${s}</text>`;
 const carga=(x,y,s,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${s>0?'pos':s<0?'neg':'neu'})"/>`+(s?`<path d="M${x-r*.5} ${y}h${r}${s>0?`M${x} ${y-r*.5}v${r}`:''}" stroke="#fff" stroke-width="${r>12?3.5:2.4}"/>`:'');
 const punto=(x,y)=>`<path d="M${x-6} ${y-6}l12 12m0-12l-12 12" stroke="var(--ink)" stroke-width="2.5"/>`+letra(x+17,y-9,'P');
 const campo=(S,p,s)=>{const dx=p.x-S.x,dy=p.y-S.y,r=Math.hypot(dx,dy),L=3640/r*s;return{r,dx:dx/r*L,dy:dy/r*L}};
 const vectorEn=(S,p,s,sym,c)=>{const f=campo(S,p,s),L=Math.hypot(f.dx,f.dy)||1,u=f.dx/L,v=f.dy/L;
  return flecha(p.x,p.y,f.dx,f.dy,c)+nombre(p.x+f.dx/2-v*24,p.y+f.dy/2+u*24+7,sym,c)};
-const mapa=(S,s)=>{let o='';for(let x=20;x<W;x+=40)for(let y=20;y<H;y+=43){const d=Math.hypot(x-S.x,y-S.y);if(d<52)continue;const L=Math.max(12,Math.min(28,90000/(d*d)))*s,u=(x-S.x)/d,v=(y-S.y)/d;o+=flecha(x-u*L/2,y-v*L/2,u*L,v*L,'var(--E)',2,.55)}return o};
+const punta=(x,y,u,v)=>`<polygon points="${x+u*8},${y+v*8} ${x-u*6-v*3},${y-v*6+u*3} ${x-u*3.2},${y-v*3.2} ${x-u*6+v*3},${y-v*6-u*3}" fill="var(--E)"/>`;
+const mapa=(S,s)=>{let o='';for(let i=0;i<16;i++){const a=2*Math.PI*(i+.5)/16,u=Math.cos(a),v=Math.sin(a),R=Math.min((u>0?W-S.x:S.x)/Math.abs(u),(v>0?H-S.y:S.y)/Math.abs(v));o+=`<path d="M${S.x} ${S.y}L${S.x+u*R} ${S.y+v*R}" stroke="var(--E)" stroke-width="1.4"/>`+punta(S.x+u*72,S.y+v*72,u*s,v*s)}return `<g opacity=".6">${o}</g>`};
+const halo=t=>`<g stroke="var(--panel)" stroke-width="5" paint-order="stroke">${t}</g>`;
 
 /* ---------- base de cada simulación ---------- */
 const sims=[];
@@ -238,8 +240,8 @@ o.click=k=>{s=+k;for(const j of['1','0','-1'])pulsar(o,j,j===k)};o.click('0')}
 
 /* 3. detección */
 {let pon=false,map=false;const o=sim('s3','<button data-b="pon"></button><button data-b="map">Ver el campo</button>','Carga fuente Q y un punto P donde se coloca o retira la carga de prueba',{x:120,y:165},{x:235,y:105},o=>[
- (map?mapa(o.S,1):'')+carga(o.S.x,o.S.y,1,20)+letra(o.S.x,o.S.y+40,'Q')+(pon?vectorEn(o.S,o.p,1,'F','var(--F)')+carga(o.p.x,o.p.y,1,9):punto(o.p.x,o.p.y)),
- pon?`Actúa una fuerza ${V('F')} sobre ${m('q')}: en P <b>hay campo eléctrico</b>. Podés mover el punto.`:map?`No hay carga de prueba, pero el campo creado por ${m('Q')} <b>sigue ahí</b>, en P y en los demás puntos.`:`Sin carga de prueba no hay fuerza que observar en P. ¿Habrá campo?`],()=>{});
+ (map?mapa(o.S,1):'')+carga(o.S.x,o.S.y,1,20)+halo(letra(o.S.x,o.S.y+40,'Q'))+(pon?vectorEn(o.S,o.p,1,'F','var(--F)')+carga(o.p.x,o.p.y,1,9):punto(o.p.x,o.p.y)),
+ pon?`Actúa una fuerza ${V('F')} sobre ${m('q')}: en P <b>hay campo eléctrico</b>. Podés mover el punto.`:map?`No hay carga de prueba, pero el campo creado por ${m('Q')} <b>sigue ahí</b>, en P y en los demás puntos. Lo representamos con <b>líneas de campo</b>.`:`Sin carga de prueba no hay fuerza que observar en P. ¿Habrá campo?`],()=>{});
 o.click=k=>{if(k==='pon')pon=!pon;if(k==='map')map=!map;o.b('pon').textContent=pon?'Retirar la carga de prueba':'Colocar la carga de prueba';pulsar(o,'map',map)};o.click('')}
 
 /* 4. carga de prueba */
@@ -251,10 +253,10 @@ o.click=k=>{if(k==='pon')pon=!pon;if(k==='map')map=!map;o.b('pon').textContent=p
 $('#rq').addEventListener('input',e=>{n=+e.target.value;$('#tq').textContent=n<2?'muy pequeña':n<6?'mediana':'grande';o.dibujar()});$('#tq').textContent='muy pequeña'}
 
 /* 5. vectorial */
-{let s=1,map=false;const o=sim('s5','<button data-b="s">Cambiar el signo de Q</button><button data-b="map">Más puntos</button>','Carga fuente y vector campo eléctrico en un punto que se puede arrastrar',{x:180,y:150},{x:265,y:95},o=>{
+{let s=1,map=false;const o=sim('s5','<button data-b="s">Cambiar el signo de Q</button><button data-b="map">Líneas de campo</button>','Carga fuente y vector campo eléctrico en un punto que se puede arrastrar',{x:180,y:150},{x:265,y:95},o=>{
  const dx=o.p.x-180,dy=o.p.y-150,r=Math.hypot(dx,dy)/35,E=9e9*4e-6/(r*r),al=Math.round(Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI);
  const u=dx/Math.hypot(dx,dy),v=dy/Math.hypot(dx,dy);
- return[`<line x1="${180-u*400}" y1="${150-v*400}" x2="${180+u*400}" y2="${150+v*400}" stroke="var(--suave)" stroke-dasharray="5 6" stroke-width="1.3"/>`+(map?mapa(o.S,s):'')+carga(180,150,s,20)+letra(168,190,'Q')+vectorEn(o.S,o.p,s,'E','var(--E)')+`<circle cx="${o.p.x}" cy="${o.p.y}" r="5" fill="var(--ink)"/>`,
+ return[`<line x1="${180-u*400}" y1="${150-v*400}" x2="${180+u*400}" y2="${150+v*400}" stroke="var(--suave)" stroke-dasharray="5 6" stroke-width="1.3"/>`+(map?mapa(o.S,s):'')+carga(180,150,s,20)+halo(letra(168,190,'Q'))+vectorEn(o.S,o.p,s,'E','var(--E)')+`<circle cx="${o.p.x}" cy="${o.p.y}" r="5" fill="var(--ink)"/>`,
  `<dl><dt>Módulo</dt><dd>${m('E')} = ${sci(E)} N/C</dd><dt>Dirección</dt><dd>la recta punteada, a ${al}° de la horizontal</dd><dt>Sentido</dt><dd>${s>0?'alejándose de ':'hacia '}${m('Q')}</dd></dl><p style="font-size:14px;margin:6px 0 0">El largo de la flecha no está a escala: para comparar módulos, usá los valores.</p>`]},()=>{});
 o.click=k=>{if(k==='s')s=-s;if(k==='map'){map=!map;pulsar(o,'map',map)}}}
 
@@ -302,7 +304,11 @@ const vE=V('E'),vF=V('F'),Q=[
 
 /* ---------- calificación: solo si el enlace termina en ?calificar=si ---------- */
 const API='https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
-const par=new URLSearchParams(location.search),dato=k=>(par.get(k)||'').trim();
+/* los datos del estudiante se guardan solo en esta pestaña y se borran del enlace, para que no viajen al compartirlo */
+let par=new URLSearchParams(location.search);const PEST='aula-campo-electrico';
+try{if(par.get('calificar')){if(par.get('ci'))sessionStorage.setItem(PEST,par.toString());else if(sessionStorage.getItem(PEST))par=new URLSearchParams(sessionStorage.getItem(PEST))}}catch{}
+try{const u=new URL(location.href);['ci','nombre','grupo','companeros','api','tarea'].forEach(k=>u.searchParams.delete(k));if(u.href!==location.href)history.replaceState(null,'',u.href)}catch{}
+const dato=k=>(par.get(k)||'').trim();
 const CAL=/^(si|1|true)$/.test(dato('calificar').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 const AL={ci:dato('ci').replace(/\D/g,''),nombre:dato('nombre'),grupo:dato('grupo'),tarea:dato('tarea')||'Presentación: Campo eléctrico',api:dato('api').startsWith('https://script.google.com/')?dato('api'):API,
  comp:dato('companeros').split('|').map(x=>{const i=x.indexOf(':');return{ci:x.slice(0,Math.max(i,0)).replace(/\D/g,''),nombre:x.slice(i+1).trim()}}).filter(c=>c.ci&&c.nombre&&c.ci!==dato('ci').replace(/\D/g,''))};
